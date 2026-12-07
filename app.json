@@ -3,6 +3,7 @@
     "name": "rn-movies",
     "slug": "rn-movies",
     "version": "1.0.0",
+    "scheme": "rn-movies",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
@@ -19,6 +20,10 @@
     },
     "web": {
       "favicon": "./assets/favicon.png"
-    }
+    },
+    "plugins": [
+      "expo-router",
+      "expo-status-bar"
+    ]
   }
 }
