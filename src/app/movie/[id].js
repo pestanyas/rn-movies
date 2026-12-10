@@ -1,3 +1,8 @@
+/**
+ * Pantalla dinámica de detalle de película (`/movie/[id]`).
+ * En Expo Router, los corchetes `[id]` en el nombre del archivo capturan
+ * un parámetro variable de la URL (por ejemplo `/movie/550`).
+ */
 import { useEffect, useState } from 'react';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import {
@@ -13,12 +18,14 @@ import ActorCard from '../../components/ActorCard';
 import { getMovieById, getMovieCredits } from '../../utils/tmdb';
 
 export default function MovieDetailScreen() {
+  // `useLocalSearchParams`: extrae los parámetros dinámicos de la ruta actual (aquí `id`)
   const { id } = useLocalSearchParams();
   const router = useRouter();
 
   const [movie, setMovie] = useState(null);
   const [cast, setCast] = useState([]);
 
+  // Cada vez que cambia el `id`, pedimos en paralelo el detalle de la película y su reparto
   useEffect(() => {
     if (!id) return;
 
@@ -38,6 +45,7 @@ export default function MovieDetailScreen() {
     loadMovieDetail();
   }, [id]);
 
+  // Mientras no llegue la respuesta inicial, mostramos un mensaje simple de carga
   if (!movie) {
     return (
       <View style={styles.centered}>
@@ -46,6 +54,7 @@ export default function MovieDetailScreen() {
     );
   }
 
+  // Formateo de géneros como texto separado por comas y presupuesto con separadores de miles
   const genresText = movie.genres.join(', ');
   const budgetText = movie.budget
     ? `$${movie.budget.toLocaleString('en-US')}`
@@ -53,14 +62,17 @@ export default function MovieDetailScreen() {
 
   return (
     <View style={styles.container}>
+      {/* ScrollView vertical para poder leer sinopsis y reparto aunque superen el alto de pantalla */}
       <ScrollView>
+        {/* Contenedor del póster superior con esquinas inferiores redondeadas y sombra */}
         <View style={styles.posterWrapper}>
           {movie.poster ? (
             <Image
               source={{ uri: movie.poster }}
               style={styles.poster}
-              resizeMode="cover" />)
-            : null}
+              resizeMode="cover"
+            />
+          ) : null}
         </View>
 
         <View style={styles.body}>
@@ -81,9 +93,14 @@ export default function MovieDetailScreen() {
           <Text style={styles.sectionTitle}>Presupuesto</Text>
           <Text style={styles.bodyText}>{budgetText}</Text>
 
+          {/* Solo renderizamos la sección de actores si la API devolvió reparto */}
           {cast.length > 0 ? (
             <View>
               <Text style={styles.sectionTitle}>Actores</Text>
+              {/*
+               * FlatList horizontal dentro de ScrollView vertical:
+               * al tener distinta orientación (`horizontal`), ambos desplazamientos conviven sin conflicto.
+               */}
               <FlatList
                 data={cast}
                 keyExtractor={(item, index) => `${item.id}-${index}`}
@@ -97,6 +114,11 @@ export default function MovieDetailScreen() {
         </View>
       </ScrollView>
 
+      {/*
+       * Botón flotante para volver atrás (`router.back()`).
+       * Se coloca fuera del ScrollView con `position: 'absolute'` para que quede
+       * siempre fijo encima del póster aunque el usuario haga scroll.
+       */}
       <Pressable onPress={() => router.back()} style={styles.backButton}>
         <Text style={styles.backArrow}>←</Text>
       </Pressable>
@@ -117,6 +139,7 @@ const styles = StyleSheet.create({
     padding: 24,
   },
   posterWrapper: {
+    // `aspectRatio: 0.72` calcula el alto automáticamente en función del ancho (proporción de póster)
     aspectRatio: 0.72,
     width: '100%',
     borderBottomLeftRadius: 28,
@@ -127,6 +150,7 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.25,
     shadowRadius: 10,
     elevation: 8,
+    // `overflow: 'hidden'` recorta la imagen interior para que respete los bordes redondeados del contenedor
     overflow: 'hidden',
   },
   poster: {
@@ -171,6 +195,7 @@ const styles = StyleSheet.create({
     paddingBottom: 8,
   },
   backButton: {
+    // Posicionamiento absoluto respecto a `styles.container` para flotar sobre la esquina superior izquierda
     position: 'absolute',
     top: 50,
     left: 16,

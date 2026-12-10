@@ -1,3 +1,8 @@
+/**
+ * Pantalla principal (`/` en Expo Router).
+ * Carga en paralelo las categorías de TMDB, muestra el carrusel destacado,
+ * listas horizontales con paginación infinita y soporte para "pull-to-refresh".
+ */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { StatusBar } from 'expo-status-bar';
 import {
@@ -18,6 +23,7 @@ import {
   getUpcomingMovies,
 } from '../utils/tmdb';
 
+// Combina la lista actual con la nueva página filtrando películas repetidas mediante un `Set` de IDs
 function mergeUniqueMovies(current, incoming) {
   const seen = new Set(current.map((movie) => movie.id));
   const uniqueIncoming = incoming.filter((movie) => !seen.has(movie.id));
@@ -25,21 +31,32 @@ function mergeUniqueMovies(current, incoming) {
 }
 
 export default function HomeScreen() {
+  // Estados para cada categoría de películas
   const [nowPlaying, setNowPlaying] = useState([]);
   const [popular, setPopular] = useState([]);
   const [topRated, setTopRated] = useState([]);
   const [upcoming, setUpcoming] = useState([]);
 
+  // Estados de interfaz: carga inicial, refresco deslizando hacia abajo y posible error
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState(null);
 
+  /*
+   * `useRef` almacena la página actual de cada lista paginada sin causar re-renders
+   * innecesarios cada vez que cambia el número de página.
+   */
   const pagesRef = useRef({
     popular: 1,
     topRated: 1,
     upcoming: 1,
   });
 
+  /*
+   * `useCallback` memoriza la función para poder usarla de forma segura en `useEffect`
+   * sin recrearla en cada render. El parámetro `isRefresh` distingue entre la carga
+   * inicial (pantalla completa de carga) y el gesto de refresco (spinner superior).
+   */
   const loadInitialMovies = useCallback(async (isRefresh = false) => {
     try {
       if (isRefresh) {
@@ -49,8 +66,10 @@ export default function HomeScreen() {
       }
       setError(null);
 
+      // Reiniciamos los contadores de página al cargar desde cero
       pagesRef.current = { popular: 1, topRated: 1, upcoming: 1 };
 
+      // `Promise.all` lanza las 4 peticiones a la vez y espera a que todas terminen
       const [nowPlayingData, popularData, topRatedData, upcomingData] =
         await Promise.all([
           getNowPlayingMovies(1),
@@ -71,10 +90,12 @@ export default function HomeScreen() {
     }
   }, []);
 
+  // Carga los datos automáticamente al montar la pantalla por primera vez
   useEffect(() => {
     loadInitialMovies();
   }, [loadInitialMovies]);
 
+  // Funciones de paginación: incrementan la página, piden más datos y revierten si hay error
   const loadMorePopular = async () => {
     const nextPage = pagesRef.current.popular + 1;
     pagesRef.current.popular = nextPage;
@@ -108,16 +129,24 @@ export default function HomeScreen() {
     }
   };
 
+  // Vista de carga inicial mientras no haya datos
   if (loading) {
     return (
+      /*
+       * SafeAreaView (react-native-safe-area-context): añade relleno automático
+       * para evitar que el contenido quede tapado por el notch, la isla dinámica o la barra inferior.
+       */
       <SafeAreaView style={styles.centered}>
+        {/* ActivityIndicator: rueda de carga nativa del sistema (iOS/Android) */}
         <ActivityIndicator size="large" color="#2563eb" />
         <Text style={styles.statusText}>Cargando películas...</Text>
+        {/* StatusBar (expo-status-bar): configura el estilo oscuro de los iconos de hora/batería */}
         <StatusBar style="dark" />
       </SafeAreaView>
     );
   }
 
+  // Vista de error con botón de reintento si falla la petición inicial
   if (error) {
     return (
       <SafeAreaView style={styles.centered}>
@@ -134,9 +163,18 @@ export default function HomeScreen() {
   }
 
   return (
+    /*
+     * `edges={['top']}` aplica zona segura solo arriba, dejando que el contenido
+     * llegue hasta el borde inferior al hacer scroll vertical.
+     */
     <SafeAreaView style={styles.container} edges={['top']}>
+      {/* ScrollView: contenedor con desplazamiento vertical para toda la pantalla */}
       <ScrollView
         showsVerticalScrollIndicator={false}
+        /*
+         * RefreshControl: habilita el gesto nativo "pull-to-refresh" (deslizar hacia abajo
+         * desde arriba) para volver a cargar todas las listas desde la página 1.
+         */
         refreshControl={
           <RefreshControl
             refreshing={refreshing}
@@ -146,8 +184,10 @@ export default function HomeScreen() {
       >
         <Text style={styles.appTitle}>Movie App</Text>
 
+        {/* Carrusel superior con efecto parallax de películas en cartelera */}
         <MainSlideshow movies={nowPlaying} />
 
+        {/* Listas horizontales con scroll infinito */}
         <MovieHorizontalList
           title="Populares"
           movies={popular}
