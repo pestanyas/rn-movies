@@ -16,7 +16,8 @@
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
-      }
+      },
+      "package": "com.pestanyas.rnmovies"
     },
     "web": {
       "favicon": "./assets/favicon.png"
@@ -24,6 +25,13 @@
     "plugins": [
       "expo-router",
       "expo-status-bar"
-    ]
+    ],
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "7a1a9b3d-af26-4a35-b8e9-dd82f4bd3b7e"
+      }
+    },
+    "owner": "pestanyas"
   }
 }
