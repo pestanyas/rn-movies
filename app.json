@@ -5,27 +5,18 @@
     "version": "1.0.0",
     "scheme": "rn-movies",
     "orientation": "portrait",
-    "icon": "./assets/icon.png",
+    "icon": "./assets/movies.png",
     "userInterfaceStyle": "light",
     "ios": {
       "supportsTablet": true
     },
     "android": {
-      "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
-        "foregroundImage": "./assets/android-icon-foreground.png",
-        "backgroundImage": "./assets/android-icon-background.png",
-        "monochromeImage": "./assets/android-icon-monochrome.png"
-      },
       "package": "com.pestanyas.rnmovies"
     },
     "web": {
       "favicon": "./assets/favicon.png"
     },
-    "plugins": [
-      "expo-router",
-      "expo-status-bar"
-    ],
+    "plugins": ["expo-router", "expo-status-bar"],
     "extra": {
       "router": {},
       "eas": {

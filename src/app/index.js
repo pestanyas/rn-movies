@@ -191,20 +191,17 @@ export default function HomeScreen() {
         <MovieHorizontalList
           title="Populares"
           movies={popular}
-          onEndReached={loadMorePopular}
-        />
+          onEndReached={loadMorePopular} />
 
         <MovieHorizontalList
           title="Mejor calificadas"
           movies={topRated}
-          onEndReached={loadMoreTopRated}
-        />
+          onEndReached={loadMoreTopRated} />
 
         <MovieHorizontalList
           title="Próximamente en cines"
           movies={upcoming}
-          onEndReached={loadMoreUpcoming}
-        />
+          onEndReached={loadMoreUpcoming} />
       </ScrollView>
 
       <StatusBar style="dark" />
